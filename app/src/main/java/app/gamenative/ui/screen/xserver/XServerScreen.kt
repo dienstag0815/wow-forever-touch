@@ -111,6 +111,8 @@ import app.gamenative.ui.data.PerformanceHudSize
 import app.gamenative.ui.data.XServerState
 import app.gamenative.ui.widget.PerformanceHudView
 import app.gamenative.ui.screen.wow.FirstLayoutChoice
+import app.gamenative.ui.screen.wow.auth.BattleNetBrowserLogin
+import app.gamenative.ui.screen.wow.auth.BrowserLoginChoice
 import app.gamenative.ui.screen.wow.chatbar.ChatActionRunner
 import app.gamenative.ui.screen.wow.voice.VoiceChatController
 import app.gamenative.utils.AssetUtils
@@ -3637,9 +3639,16 @@ private fun setupXEnvironment(
         val wow64Mode = container.isWoW64Mode
         guestProgramLauncherComponent.setContainer(container)
         guestProgramLauncherComponent.setWineInfo(xServerState.value.wineInfo)
-        val gameExecutable = "wine explorer /desktop=shell," + xServer.screenInfo + " " +
-            getWineStartCommand(context, appId, container, envVars, guestProgramLauncherComponent) +
+        val directCommand = getWineStartCommand(context, appId, container, envVars, guestProgramLauncherComponent) +
             (if (container.execArgs.isNotEmpty()) " " + container.execArgs else "")
+        // Browser-Anmeldung (Schalter, Helfer im Bau, nie im Labor-Container): siehe BrowserLoginChoice.
+        val browserLogin = if (BrowserLoginChoice.active(context, container.id)) {
+            BattleNetBrowserLogin.start(context, container)
+        } else {
+            null
+        }
+        val launchCommand = browserLogin?.command ?: directCommand
+        val gameExecutable = "wine explorer /desktop=shell," + xServer.screenInfo + " " + launchCommand
         guestProgramLauncherComponent.guestExecutable = gameExecutable
         // Battle.net-Labor: die fertige Startzeile ins Protokoll (für andere Container wirkungslos).
         try {
@@ -3768,6 +3777,8 @@ private fun setupXEnvironment(
     guestProgramLauncherComponent.envVars = EnvVars().apply { putAll(envVars) }
 
     val gameTerminationCallback = Callback<Int> { status ->
+        // Record the status for this launch before error handling or screen cleanup cancels sign-in.
+        browserLogin?.onExit?.invoke(status)
         if (status != 0) {
             Timber.e("Guest program terminated with status: $status")
             onGameLaunchError?.invoke("Game terminated with error status: $status")
@@ -3808,6 +3819,7 @@ private fun setupXEnvironment(
     try {
         environment.startEnvironmentComponents()
     } catch (e: Exception) {
+        BattleNetBrowserLogin.cancel()
         Timber.e(e, "Failed to start environment components, cleaning up")
         try {
             environment.stopEnvironmentComponents()

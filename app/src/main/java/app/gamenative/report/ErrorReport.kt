@@ -198,7 +198,7 @@ object ErrorReport {
         otherLaunchers: String,
         answers: ProblemAnswers?,
     ): SummaryInput {
-        val attempts = LoginAttempts.parse(logText.orEmpty())
+        val attempts = LoginAttempts.parse(logText.orEmpty(), way = journal.lastOrNull()?.way)
         val identity = runCatching { MachineIdentityApply.logSummary(context) }.getOrNull()
         val system = runCatching { MachineIdentityApply.systemSummary(context) }.getOrNull()
         return SummaryInput(

@@ -128,6 +128,8 @@ internal object LoginLevelStore {
 /**
  * Vor dem Spielstart: nur "Selbst anmelden" schreibt die login.txt (und startet die Überwachung, die sie wieder löscht); in den
  * anderen Stufen wird eine noch liegende login.txt entfernt. [load] liefert die Daten erst, wenn sie gebraucht werden.
+ * Läuft der Start über die Browser-Anmeldung ([browserLogin], dritter Weg, siehe `auth/BrowserLoginChoice`), schreibt keine Stufe eine
+ * Datei: eine liegende wird entfernt, denn der Helfer verweigert sich bei vorhandener login.txt. Ohne [browserLogin] ändert sich nichts.
  */
 internal fun prepareLoginFile(
     level: LoginLevel,
@@ -135,10 +137,11 @@ internal fun prepareLoginFile(
     load: () -> BattleNetSignIn.Login?,
     watch: (File) -> Unit = BattleNetSignIn::startLoginWatcher,
     mayWrite: () -> Boolean = LoginGuard::mayWriteFile,
+    browserLogin: Boolean = false,
 ) {
     // Battle.net-Labor: während eines Versuchs entsteht nie eine Anmeldedatei.
     if (!mayWrite()) return
-    if (!LoginLevels.writesLoginFile(level)) {
+    if (browserLogin || !LoginLevels.writesLoginFile(level)) {
         BattleNetSignIn.removeLoginFile(gameRoot)
         return
     }

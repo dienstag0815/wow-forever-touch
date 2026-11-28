@@ -85,6 +85,11 @@ data class LoginAttempt(
     val answerAfterMs: Long? = null,
     /** true = Code gesendet, false = Authenticator verlangt, aber kein Code bis zum Ende des Versuchs, null = nicht verlangt. */
     val codeSent: Boolean? = null,
+    /**
+     * Der Weg der Anmeldung als Kennzeichen: `password` (Stufen wie bisher) oder `browser` (Browser-Anmeldung, dritter Weg); null = nicht bekannt.
+     * Kommt nie aus der Connection.log, sondern vom Aufrufer ([LoginAttempts.withWay]); nur diese zwei Werte sind möglich.
+     */
+    val way: String? = null,
 )
 
 /** Zusammenfassung über alle Versuche (Kopfzeile von `anmeldung.txt`). */
@@ -238,8 +243,19 @@ object LoginAttempts {
     private fun regionOf(value: String?): String? =
         value?.let { v -> REGION.find(v.trim())?.groupValues?.get(1)?.uppercase() ?: "other" }
 
-    /** Alle Versuche in der Reihenfolge der Datei. */
-    fun parse(text: String): List<LoginAttempt> {
+    /** Die zwei Kennzeichen des Wegs ([LoginAttempt.way]). */
+    val WAYS: Set<String> = setOf("password", "browser")
+
+    /** Setzt den Weg an jedem Versuch; ein Wert außerhalb von [WAYS] wird zu null (nie ein freier Text). */
+    fun withWay(attempts: List<LoginAttempt>, way: String?): List<LoginAttempt> {
+        val checked = way?.takeIf { it in WAYS }
+        return attempts.map { it.copy(way = checked) }
+    }
+
+    /** Alle Versuche in der Reihenfolge der Datei; [way] ist das Kennzeichen des Wegs für alle (siehe [withWay]). */
+    fun parse(text: String, way: String? = null): List<LoginAttempt> = withWay(parseAll(text), way)
+
+    private fun parseAll(text: String): List<LoginAttempt> {
         val attempts = mutableListOf<LoginAttempt>()
         var runNo = 0
         var current: Builder? = null
@@ -490,7 +506,7 @@ object LoginAttempts {
             "legalRequired " + flag(a.legalRequired),
             "gameAccounts " + (a.numGameAccounts?.toString() ?: "?"),
             "queue " + (a.queuePosition?.toString() ?: "-"),
-        ) + listOfNotNull(a.infoType?.let { "infoType $it" })
+        ) + listOfNotNull(a.infoType?.let { "infoType $it" }, a.way?.let { "way $it" })
         ).joinToString(" | ")
 
     /** Kurzform für `kurz.txt`: die Spalten oben und dazu Fehlerschritt, Plattform, `launcherPortal set/none` und `usedSSO`. */
@@ -500,7 +516,7 @@ object LoginAttempts {
             a.platform ?: "?",
             "portal " + portalText(a.launcherPortalSet),
             "sso " + flag(a.usedSso),
-        )
+        ) + listOfNotNull(a.way?.let { "way $it" })
         ).joinToString(" | ")
 
     /** Inhalt von `anmeldung.txt`: Kopfzeile, Spaltenerklärung, die letzten [MAX_SHOWN] Versuche (älteste zuerst). */

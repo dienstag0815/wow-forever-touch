@@ -136,18 +136,18 @@ object LoginHistory {
      * (die Datei zeigt je Start den neuen Lauf; wüchse sie an, ist es trotzdem der letzte) und begann er nicht deutlich vor dem Start der
      * App, ist es dieser. Sonst (kein Lauf in der Datei, der Lauf ist älter als der Start: das Spiel hat nichts geschrieben) null.
      */
-    fun capture(startMs: Long, logText: String?): AttemptSummary? {
+    fun capture(startMs: Long, logText: String?, way: String? = null): AttemptSummary? {
         if (logText.isNullOrEmpty()) return null
         val runs = LoginAttempts.runStarts(logText)
         val lastRun = runs.lastOrNull() ?: return null
         val runMs = toMillis(lastRun, startMs) ?: return null
         if (runMs < startMs - RUN_TOLERANCE_MS) return null
-        return summarize(LoginAttempts.parse(logText).filter { it.run == runs.size }, startMs)
+        return summarize(LoginAttempts.parse(logText, way = way).filter { it.run == runs.size }, startMs)
     }
 
     /** Der Eintrag mit den Versuchen aus [logText], wenn die Datei zu diesem Start gehört; sonst unverändert. */
     fun withCapture(entry: JournalEntry, logText: String?): JournalEntry =
-        capture(entry.startMs, logText)?.let { entry.copy(attempts = it) } ?: entry
+        capture(entry.startMs, logText, entry.way)?.let { entry.copy(attempts = it) } ?: entry
 
     /** Wie [withCapture], aber nur für den jüngsten Eintrag (für den Bericht, ohne das Journal zu ändern). */
     fun withLatestCapture(entries: List<JournalEntry>, logText: String?): List<JournalEntry> =

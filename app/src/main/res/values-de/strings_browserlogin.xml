@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="browserlogin_title">Browser-Anmeldung (experimentell)</string>
+    <string name="browserlogin_desc">Du meldest dich auf der Battle.net-Seite in einem Fenster der App an (Codes und Authenticator dort), das Spiel startet danach angemeldet; das hilft Konten, deren Anmeldung im Spiel mit BLZ51914400 abgelehnt wird. Bei einem Fehler nicht mehrfach wiederholen.</string>
+    <string name="browserlogin_missing">In diesem Bau nicht enthalten</string>
+    <string name="browserlogin_saved_password">Die Browser-Anmeldung nutzt dein gespeichertes Passwort nicht. Es bleibt auf diesem Gerät, bis du „Vergessen“ tippst.</string>
+    <string name="browserlogin_forget_desc">Meldet von der Battle.net-Seite ab, damit sich beim nächsten Start ein anderes Konto anmelden kann</string>
+    <string name="browserlogin_signed_out">Von Battle.net abgemeldet. Beim nächsten Start meldest du dich neu an.</string>
+</resources>

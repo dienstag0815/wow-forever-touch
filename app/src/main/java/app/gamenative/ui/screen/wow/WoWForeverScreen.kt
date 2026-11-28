@@ -46,6 +46,8 @@ import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.events.AndroidEvent
 import app.gamenative.report.LoginJournalRecorder
+import app.gamenative.ui.screen.wow.auth.BrowserLoginChoice
+import app.gamenative.ui.screen.wow.auth.BrowserSignOut
 import app.gamenative.ui.screen.wow.launcher.AboutPage
 import app.gamenative.ui.screen.wow.launcher.FilesPage
 import app.gamenative.ui.screen.wow.launcher.HelpPage
@@ -600,6 +602,8 @@ fun WoWForeverScreen(
         onLogin = { showLoginDialog = true },
         onForgetLogin = {
             LoginLevelStore.forget(context, File(gamePath))
+            // Meldet auch die Battle.net-Seite des Browser-Anmeldefensters ab (siehe auth/BrowserLoginRows.kt).
+            BrowserSignOut.afterForget(context)
             hasSavedLogin = false
             loginLevel = LoginLevel.OFF
         },
@@ -1260,7 +1264,10 @@ private fun prepareLaunch(
     // Keep the plaintext credentials on disk for as short a time as possible: write login.txt only when the exe starts next.
     // Only the level "Selbst anmelden" does this; in the other levels the app types (or the player does) and a leftover file is removed.
     val level = LoginLevelStore.current(context)
-    prepareLoginFile(level, gameRoot, load = { BattleNetSignIn.load(context) })
+    // Dritter Weg: bei eingeschalteter Browser-Anmeldung (Schalter, Helfer im Bau, nicht im Labor) gibt es keine Anmeldedatei und kein Tippen.
+    val browserLogin = BrowserLoginChoice.active(context, CONTAINER_ID)
+    LoginGuard.setBrowserLogin(browserLogin)
+    prepareLoginFile(level, gameRoot, load = { BattleNetSignIn.load(context) }, browserLogin = browserLogin)
     // Anmeldejournal: ein Eintrag je Spielstart (Stufe, ob eine login.txt liegt, Netz, Kurzkennungen).
     LoginJournalRecorder.gameStarted(
         context, level, LoginLevelStore.scope(context),

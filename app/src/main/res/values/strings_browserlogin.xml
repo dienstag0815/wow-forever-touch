@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="browserlogin_title">Browser login (experimental)</string>
+    <string name="browserlogin_desc">You sign in on the Battle.net page in a window of this app (codes and authenticator there), and the game then starts already signed in; this helps accounts whose login in the game is refused with BLZ51914400. If it fails, do not repeat it again and again.</string>
+    <string name="browserlogin_missing">Not included in this build</string>
+    <string name="browserlogin_saved_password">Browser login does not use your saved password. It stays on this device until you tap Forget.</string>
+    <string name="browserlogin_forget_desc">Signs out of the Battle.net page, so another account can sign in at the next start</string>
+    <string name="browserlogin_signed_out">Signed out of Battle.net. The next start asks you to sign in.</string>
+</resources>

@@ -100,3 +100,6 @@ local.properties
 .claude/
 .orchestrator/kimi/
 .orchestrator/worker/
+
+# Built from tools/wow-session-bridge (tools/build_session_bridge.ps1, build.sh), never committed.
+app/src/main/assets/wow-session-bridge.exe

@@ -5,7 +5,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import app.gamenative.BuildConfig
 import app.gamenative.ui.screen.wow.FillScope
+import app.gamenative.ui.screen.wow.LoginGuard
 import app.gamenative.ui.screen.wow.LoginLevel
+import app.gamenative.ui.screen.wow.auth.LoginWay
 import app.gamenative.utils.MachineIdentityApply
 import timber.log.Timber
 import java.io.File
@@ -43,6 +45,8 @@ internal object LoginJournalRecorder {
     fun gameStarted(context: Context, level: LoginLevel, scope: FillScope, loginFileWritten: Boolean, worldSignal: Boolean, gameRoot: File) {
         val app = context.applicationContext
         val now = System.currentTimeMillis()
+        // Der Weg wurde beim Vorbereiten des Starts schon berechnet (LoginGuard.setBrowserLogin); hier nur gelesen.
+        val wayKey = if (LoginGuard.browserLoginActive()) LoginWay.BROWSER.key else LoginWay.PASSWORD.key
         post {
             val target = File(app.filesDir, LoginJournal.FILE_NAME)
             file = target
@@ -64,6 +68,7 @@ internal object LoginJournalRecorder {
                 idFingerprint = runCatching { MachineIdentityApply.logSummary(app).fingerprint }.getOrNull(),
                 systemFingerprint = runCatching { MachineIdentityApply.systemSummary(app).total }.getOrNull(),
                 sinceLastEndSec = LoginJournal.sinceLastEnd(previous.lastOrNull(), now),
+                way = wayKey,
             )
             entries = LoginJournal.append(previous, entry)
             LoginJournal.save(target, entries)

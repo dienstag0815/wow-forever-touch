@@ -5,6 +5,15 @@ bullet points in plain language. The launcher reads this file (copy in `app/src/
 when an update is offered, the text for the new versions comes from the update feed. German readers get
 `CHANGELOG.de.md` when the app language is German.
 
+## 2.3.3-touch9.43 – 28.11.2026
+
+### New
+- Experimental browser login (Game files, Automatic login: switch "Browser login (experimental)"), off by default. You sign in on the Battle.net page in a window of the app, with codes and authenticator there, and the game then starts already signed in. It is meant for accounts whose sign-in in the game is refused with BLZ51914400. If a start fails, do not repeat it again and again
+- With the switch on, the levels "Fill in" and "Sign in automatically" write no login file and type nothing, because there is no password field to fill. With the switch off everything works as before
+- "Forget login" now also signs out of the Battle.net page of the browser login, so another account can sign in at the next start. A saved password stays on the device until you forget it; the page says so
+- In a build without the helper program the switch is shown locked ("Not included in this build"); nothing is started then
+- The browser login never runs in the Battle.net lab
+
 ## 2.3.3-touch9.42 – 28.11.2026
 
 ### Fixed

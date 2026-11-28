@@ -41,6 +41,8 @@ data class JournalEntry(
     val sinceLastEndSec: Long? = null,
     /** Die Anmeldeversuche dieses Laufs aus der `Connection.log` (null = nicht übernommen). Siehe [LoginHistory.capture]. */
     val attempts: AttemptSummary? = null,
+    /** Anmeldeweg als Kennzeichen: `password` oder `browser` (siehe `LoginAttempts.WAYS`). Alte Einträge ohne Feld gelten als `password`. */
+    val way: String = "password",
 )
 
 /**
@@ -129,6 +131,7 @@ object LoginJournal {
         put("id", e.idFingerprint)
         put("sys", e.systemFingerprint)
         put("since", e.sinceLastEndSec)
+        put("way", e.way)
         e.attempts?.let { a ->
             fields += "att=" + safeList(notesText(a))
             put("attN", a.total)
@@ -170,6 +173,7 @@ object LoginJournal {
             idFingerprint = values["id"],
             systemFingerprint = values["sys"],
             sinceLastEndSec = values["since"]?.toLongOrNull(),
+            way = values["way"]?.takeIf { it in LoginAttempts.WAYS } ?: "password",
             attempts = values["att"]?.let { text ->
                 parseNotes(text)?.let { notes ->
                     val total = (values["attN"]?.toIntOrNull() ?: notes.size).coerceAtLeast(notes.size)
@@ -227,7 +231,8 @@ object LoginJournal {
         return "${clock(e.startMs)} | app ${e.appVersion} | level ${e.level}, scope ${e.scope} | login.txt $loginFile | fill button $fill | " +
             "world $world | end $end | net ${e.network}, vpn ${yesNo(e.vpn)}, ipv6 ${yesNo(e.ipv6)} | " +
             "windows id ${e.idFingerprint ?: "?"}, system view ${e.systemFingerprint ?: "?"} | since last end ${e.sinceLastEndSec?.let { "${it}s" } ?: "?"} | " +
-            "login attempts ${LoginHistory.attemptsText(e.attempts)}"
+            // Nur der Weg Browser wird genannt (wie in LoginAttempts: nur wenn gesetzt); das Wort "password" steht nie im Bericht.
+            "${if (e.way == "browser") "way browser | " else ""}login attempts ${LoginHistory.attemptsText(e.attempts)}"
     }
 
     /** Eine kurze Zeile je Eintrag für `kurz.txt` (wenig Platz): Zeit, Stufe, Ausfüllen, Welt, Ende, Netz, Versuche. */

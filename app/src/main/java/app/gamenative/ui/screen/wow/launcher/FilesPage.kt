@@ -21,6 +21,8 @@ import app.gamenative.ui.screen.wow.SettingActionRow
 import app.gamenative.ui.screen.wow.SettingGroupCard
 import app.gamenative.ui.screen.wow.SettingRow
 import app.gamenative.ui.screen.wow.WowClientDownloader.FLAVOR_DIR
+import app.gamenative.ui.screen.wow.auth.BrowserLoginCardRows
+import app.gamenative.ui.screen.wow.auth.BrowserLoginDetailRows
 import app.gamenative.ui.screen.wow.toHomeInput
 
 /**
@@ -136,6 +138,7 @@ internal fun FilesPage(s: LauncherHomeState, a: LauncherHomeActions, onBack: () 
                         enabled = enabled, danger = true, onClick = a.onForgetLogin,
                     )
                 }
+                BrowserLoginCardRows(enabled = enabled, hasSavedLogin = s.hasSavedLogin, onForget = a.onForgetLogin)
             },
         )
     }
@@ -210,6 +213,7 @@ internal fun FilesPage(s: LauncherHomeState, a: LauncherHomeActions, onBack: () 
                         onClick = a.onForgetLogin,
                     )
                 }
+                BrowserLoginDetailRows(enabled = enabled, hasSavedLogin = s.hasSavedLogin, onForget = a.onForgetLogin)
             }
         }
         else -> null

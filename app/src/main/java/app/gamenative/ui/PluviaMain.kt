@@ -67,6 +67,8 @@ import app.gamenative.ui.enums.Orientation
 import app.gamenative.ui.model.MainViewModel
 import app.gamenative.ui.screen.PluviaScreen
 import app.gamenative.ui.screen.wow.BattleNetSignIn
+import app.gamenative.ui.screen.wow.auth.BattleNetBrowserLogin
+import app.gamenative.ui.screen.wow.auth.BattleNetBrowserLoginHost
 import app.gamenative.ui.screen.wow.FoldClosedHint
 import app.gamenative.ui.screen.wow.GamePath
 import app.gamenative.ui.screen.wow.WoWForeverScreen
@@ -281,6 +283,7 @@ fun PluviaMain(
             DisposableEffect(Unit) {
                 val clearSplash: (AndroidEvent.ClearBootingSplash) -> Unit = { initialSplash = false }
                 val forceClose: (AndroidEvent.ForceCloseApp) -> Unit = {
+                    BattleNetBrowserLogin.cancel(preserveFailure = true)
                     initialSplash = false
                     preLaunchJob?.cancel()
                     preLaunchJob = null
@@ -300,6 +303,7 @@ fun PluviaMain(
                     text = if (state.showBootingSplash) state.bootingSplashText else BootingSplashLogic.TEXT_START,
                     containerId = state.launchedAppId,
                     onAbort = {
+                        BattleNetBrowserLogin.cancel()
                         initialSplash = false
                         preLaunchJob?.cancel()
                         preLaunchJob = null
@@ -373,6 +377,7 @@ fun PluviaMain(
                             viewModel.onWindowMapped(context, window, state.launchedAppId)
                         },
                         onExit = { onComplete ->
+                            BattleNetBrowserLogin.cancel(preserveFailure = true)
                             BattleNetSignIn.removeLoginFile(File(GamePath.load(context)))
                             viewModel.exitApp(context, state.launchedAppId, onComplete)
                         },
@@ -414,6 +419,7 @@ fun PluviaMain(
                 }
             }
 
+            BattleNetBrowserLoginHost()
         }
     }
 }

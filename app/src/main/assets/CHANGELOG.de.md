@@ -4,6 +4,15 @@ Pro Version ein Abschnitt, neueste oben. Format: `## <Version> – <Datum>`, dar
 Aufzählungspunkten in Alltagssprache. Der Launcher liest diese Datei (Kopie in `app/src/main/assets/CHANGELOG.de.md`) und zeigt sie als
 Änderungsliste; bei einem angebotenen Update kommt der Text der neuen Versionen aus dem Update-Feed.
 
+## 2.3.3-touch9.43 – 28.11.2026
+
+### Neu
+- Browser-Anmeldung (experimentell, Spieldateien, Automatische Anmeldung: Schalter „Browser-Anmeldung (experimentell)“), ab Werk aus. Du meldest dich auf der Battle.net-Seite in einem Fenster der App an, Codes und Authenticator gibst du dort ein, und das Spiel startet danach angemeldet. Gedacht für Konten, deren Anmeldung im Spiel mit BLZ51914400 abgelehnt wird. Schlägt ein Start fehl, nicht mehrfach hintereinander wiederholen
+- Bei eingeschaltetem Schalter schreiben die Stufen „Ausfüllen“ und „Selbst anmelden“ keine Anmeldedatei und tippen nichts, weil es kein Passwortfeld zum Ausfüllen gibt. Bei ausgeschaltetem Schalter ist alles wie vorher
+- „Anmeldung vergessen“ meldet jetzt auch von der Battle.net-Seite der Browser-Anmeldung ab, damit sich beim nächsten Start ein anderes Konto anmelden kann. Ein gespeichertes Passwort bleibt auf dem Gerät, bis du es vergisst; die Seite weist darauf hin
+- In einem Bau ohne das Hilfsprogramm ist der Schalter gesperrt („In diesem Bau nicht enthalten“); dann wird nichts gestartet
+- Im Battle.net-Labor läuft die Browser-Anmeldung nie
+
 ## 2.3.3-touch9.42 – 28.11.2026
 
 ### Behoben
