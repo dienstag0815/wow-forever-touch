@@ -88,6 +88,7 @@ object LabProtocol {
         appendLine(LabLoginWay.headerLine(s))
         info.startLines.forEach { appendLine(it) }
         appendLine(LabSignInKeys.headerLine(s.signInKeys))
+        appendLine(LabCloseBnet.headerLine(s.closeBattleNet))
         appendLine(CRASHES_PENDING)
         appendLine()
         appendLine("== Settings ==")
@@ -133,6 +134,13 @@ object LabProtocol {
         appendLine()
         appendLine("== Input ==")
         if (lines.isEmpty()) appendLine("(no input counters)") else lines.forEach { appendLine(it) }
+    }
+
+    /** Abschnitt "Usage": Verbrauch der Wine-Prozesse (Zeilen aus `LabLiveRun.usageLines`, nur Zahlen). */
+    fun usageBlock(lines: List<String>): String = buildString {
+        appendLine()
+        appendLine("== Usage ==")
+        lines.forEach { appendLine(it) }
     }
 
     /** Abschnitt "Windows": Zeitverlauf der Fenster der obersten Ebene und die am Ende offenen (Zeilen aus `LabWindowsReport.lines`, Titel geschwärzt). */

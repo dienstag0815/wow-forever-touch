@@ -5,6 +5,23 @@ bullet points in plain language. The launcher reads this file (copy in `app/src/
 when an update is offered, the text for the new versions comes from the update feed. German readers get
 `CHANGELOG.de.md` when the app language is German.
 
+## 2.3.3-touch9.42 – 28.11.2026
+
+### Fixed
+- Questie can be installed from the addon list again. The list said "The archive contains the unexpected folder 'QuestieTrace'" and refused it
+- Addons may bring extra folders along, for example a second folder next to the main one with its own .toc file. Such folders belong to that addon and are removed with it; a folder that belongs to another addon in the list is still refused
+- Your own .zip files are refused when they contain a folder of an addon from the list, and the message says that this addon is installed from the list
+
+## 2.3.3-touch9.41 – 17.11.2026
+
+### New
+- Battle.net page (Advanced, Technology): new switch "Close Battle.net after the game has started", off by default. When on, Battle.net is closed once, 60 seconds after the game window has appeared; the update agent and the game stay. If the connection drops afterwards, turn it off
+- Battle.net page: every test run now also measures, every 5 seconds, how much processor time and memory Battle.net, the update agent and the game use, before the game window, with it open and after Battle.net was closed; the numbers are in the test report
+
+### Improved
+- Battle.net page: new switch "Adjust Battle.net settings", on by default. Before each test start, two entries in the existing Battle.net settings file of the test area are set (hardware acceleration off, launcher stays open when the game starts); nothing else is changed, nothing is created, and a backup copy is made once
+- Battle.net page: the step "Play" now says that starting through Battle.net takes about 2 minutes on a phone until the game window appears (experience of another user)
+
 ## 2.3.3-touch9.40 – 16.11.2026
 
 ### Improved

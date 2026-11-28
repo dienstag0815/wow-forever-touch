@@ -244,4 +244,59 @@ class AddonZipTest {
         assertEquals(listOf("A", "b"), AddonZip.safeSegments("./A//b/"))
         assertEquals(emptyList<String>(), AddonZip.safeSegments("./"))
     }
+
+    private val toc = "## Interface: 16001"
+
+    @Test
+    fun familyFolderWithATocIsInstalledNextToTheMainFolder() {
+        val zip = zipOf(
+            "Questie/Questie.toc" to toc,
+            "QuestieDB/QuestieDB.toc" to toc,
+            "QuestieTrace/QuestieTrace.toc" to toc,
+            "QuestieTrace/Trace.lua" to "x",
+        )
+        assertEquals(listOf("Questie", "QuestieDB", "QuestieTrace"), install(zip, listOf("Questie", "QuestieDB")))
+        assertTrue(File(addons(), "QuestieTrace/QuestieTrace.toc").isFile)
+        noLeftovers(addons())
+    }
+
+    @Test
+    fun familyFolderWithoutATocIsRefused() {
+        val zip = zipOf("Questie/Questie.toc" to toc, "QuestieX/readme.txt" to "x")
+        assertEquals(UiText.res(R.string.launcher_addon_zip_unexpected_folder, "QuestieX"), expectFail(zip, listOf("Questie")))
+    }
+
+    @Test
+    fun unrelatedFolderIsRefused() {
+        val zip = zipOf("Questie/Questie.toc" to toc, "Other/Other.toc" to toc)
+        assertEquals(UiText.res(R.string.launcher_addon_zip_unexpected_folder, "Other"), expectFail(zip, listOf("Questie")))
+    }
+
+    @Test
+    fun familyFolderOfAnotherCatalogEntryIsRefused() {
+        val zip = zipOf("Questie/Questie.toc" to toc, "QuestieMore/QuestieMore.toc" to toc)
+        val text = try {
+            AddonZip.install(zip, addons(), listOf("Questie"), limit, setOf("questiemore"))
+            fail("Installation hätte scheitern müssen")
+            null
+        } catch (e: AddonInstallException) {
+            e.text
+        }
+        assertEquals(UiText.res(R.string.launcher_addon_zip_unexpected_folder, "QuestieMore"), text)
+        noLeftovers(addons())
+    }
+
+    @Test
+    fun reservedFamilyFolderIsRefused() {
+        val zip = zipOf("Blizz/Blizz.toc" to toc, "Blizzard_Test/Blizzard_Test.toc" to toc)
+        assertEquals(UiText.res(R.string.launcher_addon_zip_unexpected_folder, "Blizzard_Test"), expectFail(zip, listOf("Blizz")))
+    }
+
+    @Test
+    fun familyRuleIgnoresCaseButNotOtherCharacters() {
+        val lower = zipOf("Questie/Questie.toc" to toc, "questie_trace/questie_trace.toc" to toc)
+        assertEquals(listOf("Questie", "questie_trace"), install(lower, listOf("Questie")))
+        val dotted = zipOf("Questie/Questie.toc" to toc, "Questie.Trace/Questie.Trace.toc" to toc)
+        assertEquals(UiText.res(R.string.launcher_addon_zip_unexpected_folder, "Questie.Trace"), expectFail(dotted, listOf("Questie")))
+    }
 }

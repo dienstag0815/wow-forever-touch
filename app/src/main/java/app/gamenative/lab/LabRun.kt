@@ -22,6 +22,9 @@ import java.io.OutputStreamWriter
 object LabRun {
     const val SAMPLE_SECONDS = 15L
 
+    /** Takt von [LabLiveRun] (der Schritt misst selbst nur alle [LabLiveRun.USAGE_EVERY_MS]). */
+    private const val LIVE_TICK_MS = 1000L
+
     /** Ein `begin` ohne Start des Gastprogramms (Fehler davor) sperrt das Spiel nicht länger als so lange. */
     private const val STALE_MS = 3 * 60 * 1000L
 
@@ -53,6 +56,9 @@ object LabRun {
         var attached = false
         var finished = false
         var sampler: Thread? = null
+        /** Verbrauchsmessung und „Battle.net beenden“ ([LabLiveRun]); der Faden tickt jede Sekunde. */
+        var live: LabLiveRun? = null
+        var liveThread: Thread? = null
         var callback: Callback<String>? = null
     }
 
@@ -89,6 +95,14 @@ object LabRun {
             session?.let { finishLocked(it, null, "replaced by a new start") }
             val s = Session(app, file, now, plan)
             s.signInKeys = settings.signInKeys
+            s.live = LabLiveRun(
+                closeEnabled = settings.closeBattleNet,
+                nowMs = System::currentTimeMillis,
+                gameWindow = LabWindows::gameWindowPresent,
+                readProcs = LabProcs::read,
+                signal = LabProcs::signal,
+                writeLine = { line -> writeLineTo(s, line) },
+            )
             val info = LabProtocolInfo(
                 startedMs = now,
                 appVersion = "${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE})",
@@ -133,7 +147,25 @@ object LabRun {
         }, "lab-sampler").apply { isDaemon = true }
         synchronized(lock) { s.sampler = thread }
         thread.start()
+        startLive(s)
         startProber(s)
+    }
+
+    /** Jede Sekunde ein Schritt von [LabLiveRun] (Verbrauch messen, ggf. Battle.net beenden); eigener Faden, nie unter der Sperre. */
+    private fun startLive(s: Session) {
+        val live = s.live ?: return
+        val thread = Thread({
+            try {
+                while (true) {
+                    Thread.sleep(LIVE_TICK_MS)
+                    if (synchronized(lock) { session !== s || s.finished }) return@Thread
+                    runCatching { live.tick() }.onFailure { Timber.w("Lab live tick failed: %s", it.javaClass.simpleName) }
+                }
+            } catch (_: InterruptedException) {
+            }
+        }, "lab-live").apply { isDaemon = true }
+        synchronized(lock) { s.liveThread = thread }
+        thread.start()
     }
 
     /**
@@ -257,6 +289,14 @@ object LabRun {
     private fun writeLine(text: String) {
         synchronized(lock) {
             val s = session?.takeIf { !it.finished } ?: return
+            writeLineTo(s, text)
+        }
+    }
+
+    /** Eine Zeile in das Protokoll genau dieses Versuchs (nicht in einen späteren); nichts, wenn er schon abgeschlossen ist. */
+    private fun writeLineTo(s: Session, text: String) {
+        synchronized(lock) {
+            if (s.finished) return
             runCatching {
                 s.writer.write(text)
                 s.writer.write('\n'.code)
@@ -332,6 +372,7 @@ object LabRun {
         s.callback?.let { ProcessHelper.removeDebugCallback(it) }
         s.sampler?.interrupt()
         s.prober?.interrupt()
+        s.liveThread?.interrupt()
         val ended = System.currentTimeMillis()
         // Welche Fenster der Lauf gesehen hat (aus den Ereignissen der Zeitleiste), solange sie noch da ist: `LabWindows.end()` löscht sie.
         val seen = runCatching { LabRunWindows.summarize(LabWindows.events()) }.getOrDefault(LabRunWindows.Seen(false, false))
@@ -350,6 +391,7 @@ object LabRun {
             s.writer.write(LabProtocol.windowsBlock(LabWindows.lines()))
             LabWindows.end()
             if (s.plan.target == LabTarget.STEP_TEST) s.writer.write(stepTestBlock(s.context))
+            s.live?.let { s.writer.write(LabProtocol.usageBlock(it.usageLines())) }
             s.writer.write(LabProtocol.processBlock("end", ended - s.startedMs, processLines()))
             val (files, truncated) = LabProtocol.scanBattleNetFiles(LabDirs.driveC(s.context))
             s.writer.write(LabProtocol.fileBlock(files, truncated))

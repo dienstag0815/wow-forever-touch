@@ -372,6 +372,7 @@
     <string name="lab_guide_why_6">Wähle in Battle.net „Installieren“ und als Ort die Kopie des Spiels (Laufwerk K:).</string>
     <string name="lab_guide_why_7">Starte Battle.net und drücke dort „Spielen“. Die Spielsteuerung schaltet sich selbst zu, sobald das Spielfenster aktiv ist.</string>
     <string name="lab_guide_step6_hint">Erfahrungswert von einem Gerät (kann sich mit Updates ändern): „Installieren“ wählen, Ort K:. Battle.net hängt den Ordner World of Warcraft selbst an und lädt danach etwa 1 GB nach; das dauerte rund 8 Minuten, ohne dass sich in seinen Fenstern etwas änderte.</string>
+    <string name="lab_guide_step7_hint">Erfahrungswert eines anderen Nutzers (nicht von uns gemessen): Der Start über Battle.net dauert auf dem Handy etwa 2 Minuten bis zum Spielfenster.</string>
     <string name="lab_guide_state_done">Erledigt</string>
     <string name="lab_guide_state_open">Offen</string>
     <string name="lab_guide_state_running">Läuft</string>
@@ -505,6 +506,10 @@
     <string name="lab_bar_signin_desc_none">Nicht verfügbar: im Spielbereich ist keine Anmeldung gespeichert</string>
     <string name="lab_signin_keys">Anmelde-Knöpfe</string>
     <string name="lab_signin_keys_desc">Zeigt beim Start von Battle.net die Knöpfe E-Mail und Passwort in der Tastenleiste. Ein Tipp tippt die in den Einstellungen des Spielbereichs gespeicherte Anmeldung in das Feld, das du vorher angetippt hast. Vorgabe: aus.</string>
+    <string name="lab_close_bnet">Battle.net nach dem Spielstart beenden</string>
+    <string name="lab_close_bnet_desc">Spart Leistung: 60 Sekunden nachdem das Spielfenster erscheint, wird nur Battle.net einmal beendet (der Update-Agent und das Spiel bleiben). Bricht die Verbindung danach ab, schalte es aus. Vorgabe: aus.</string>
+    <string name="lab_bnet_config">Battle.net-Einstellungen anpassen</string>
+    <string name="lab_bnet_config_desc">Vor jedem Labor-Start werden zwei Einträge in der vorhandenen Einstellungsdatei von Battle.net im Labor gesetzt: Hardwarebeschleunigung aus, und der Launcher bleibt beim Spielstart offen. Sonst wird nichts in der Datei angefasst, nichts angelegt, und einmalig entsteht eine Sicherungskopie. Vorgabe: an.</string>
     <string name="lab_signin_keys_ask_title">Anmelde-Knöpfe einschalten?</string>
     <string name="lab_signin_keys_ask">Auf deinen Tipp tippt die App genau einen gespeicherten Wert in das Feld, das du vorher angetippt hast. Sie prüft nicht, welches Feld das ist. Anmeldungen nicht wiederholt probieren: nach einer Ablehnung warten.</string>
     <string name="lab_signin_keys_none">Keine Anmeldung gespeichert. Zuerst in den Einstellungen des Spielbereichs speichern.</string>

@@ -39,7 +39,7 @@
     <string name="launcher_addon_assess_bad_name">Invalid folder name %1$s</string>
     <string name="launcher_addon_assess_bak_reserved">Folder names with %1$s are reserved for backups</string>
     <string name="launcher_addon_assess_not_folder">%1$s is not a folder</string>
-    <string name="launcher_addon_assess_protected">%1$s belongs to the bundled or vetted addons and is not overwritten</string>
+    <string name="launcher_addon_assess_protected">%1$s belongs to a built-in add-on or to an add-on from the add-on list and is not overwritten. Install list add-ons from the list.</string>
     <string name="launcher_addon_assess_similar">There is already a folder %1$s that is only spelled differently</string>
     <string name="launcher_addon_busy_hint">Addons can only be changed while the game is not running. Please come back after you have quit the game.</string>
     <string name="launcher_addon_cancelled">Cancelled</string>

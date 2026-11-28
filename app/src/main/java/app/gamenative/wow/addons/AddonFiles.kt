@@ -143,6 +143,10 @@ object AddonToggle {
 }
 
 object AddonFiles {
+    /** Alle Ordner, die zu [entry] gehören: Katalogordner plus die, die im Verzeichnis dafür eingetragen sind (Familienordner). */
+    fun ownFolders(entry: CatalogEntry, record: InstalledRecord?): List<String> =
+        (entry.folders + record?.folders.orEmpty()).distinctBy { it.lowercase() }
+
     /** Löscht die [folders] des Katalogeintrags (nur diese, keine geschützten) und liefert, wie viele es gab. */
     fun remove(addonsDir: File, folders: List<String>): Int {
         if (folders.any { AddonReserved.isReserved(it) }) throw AddonInstallException(UiText.res(R.string.launcher_addon_folder_protected))
@@ -177,7 +181,7 @@ object AddonStatusLogic {
      */
     fun compute(entry: CatalogEntry, record: InstalledRecord?, addonsDir: File, latestTag: String?): AddonStatus {
         val mainThere = File(addonsDir, entry.folders.first()).isDirectory
-        val enable = AddonToggle.state(addonsDir, entry.folders)
+        val enable = AddonToggle.state(addonsDir, AddonFiles.ownFolders(entry, record))
         return when {
             record == null && mainThere -> AddonStatus(entry, AddonInstallState.FOREIGN, null, latestTag, enable)
             record == null || !mainThere -> AddonStatus(entry, AddonInstallState.NOT_INSTALLED, null, latestTag, EnableState.MISSING)

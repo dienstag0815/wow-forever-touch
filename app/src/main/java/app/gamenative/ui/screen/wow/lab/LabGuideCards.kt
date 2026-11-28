@@ -404,7 +404,10 @@ internal fun LabStepBody(
             CardText(context.getString(R.string.lab_guide_step6_hint), 6)
             if (s.action == GuideAction.START_LAUNCHER) StepButton(context, s.action, packages, isNext, env.busy, cb)
         }
-        GuideStep.PLAY -> StepButton(context, GuideAction.START_LAUNCHER, packages, isNext, env.busy, cb)
+        GuideStep.PLAY -> {
+            CardText(context.getString(R.string.lab_guide_step7_hint), 3)
+            StepButton(context, GuideAction.START_LAUNCHER, packages, isNext, env.busy, cb)
+        }
     }
 }
 

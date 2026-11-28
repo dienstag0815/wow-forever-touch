@@ -131,6 +131,10 @@ data class LabSettings(
     val useGameCopy: Boolean = false,
     /** Anmelde-Knöpfe „E-Mail“ / „Passwort“ in der Tastenleiste (Vorgabe: aus), siehe [LabSignInKeys]. */
     val signInKeys: Boolean = false,
+    /** Battle.net nach dem Spielstart beenden (Vorgabe: aus), siehe [LabCloseBnet]; wirkt nur im Labor. */
+    val closeBattleNet: Boolean = false,
+    /** Vor jedem Labor-Start zwei Einträge in `Battle.net.config` des Labor-Prefix setzen (Vorgabe: an), siehe [LabBnetConfig]. */
+    val adjustBnetConfig: Boolean = true,
 ) {
     fun toJson(): String = JSONObject().apply {
         put("wine", wine)
@@ -151,6 +155,8 @@ data class LabSettings(
         put("translatorLog", translatorLog)
         put("useGameCopy", useGameCopy)
         put("signInKeys", signInKeys)
+        put("closeBattleNet", closeBattleNet)
+        put("adjustBnetConfig", adjustBnetConfig)
     }.toString()
 
     companion object {
@@ -180,6 +186,8 @@ data class LabSettings(
                 translatorLog = o.optBoolean("translatorLog", d.translatorLog),
                 useGameCopy = o.optBoolean("useGameCopy", d.useGameCopy),
                 signInKeys = o.optBoolean("signInKeys", d.signInKeys),
+                closeBattleNet = o.optBoolean("closeBattleNet", d.closeBattleNet),
+                adjustBnetConfig = o.optBoolean("adjustBnetConfig", d.adjustBnetConfig),
             )
         }
     }

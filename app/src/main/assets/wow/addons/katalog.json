@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "stand": "2026-11-08",
+  "stand": "2026-11-28",
   "addons": [
     {
       "id": "questie",
@@ -9,7 +9,7 @@
       "warum": "Hat eine eigene Forever-Version (Questie_Forever.toc, Interface 16001) und wird täglich gepflegt. Die Blizzard-Oberfläche zeigt Questziele nicht so; das bauen wir nicht selbst nach.",
       "lizenz": "Uneinheitlich: das Team stellt auf GPLv3 um (Beiträge ab 21.10.2026), ältere Teile 'im Zweifel alle Rechte vorbehalten'. Wir geben nichts weiter, die App lädt das Release des Autors.",
       "quelle": { "typ": "github", "repo": "Questie/Questie", "asset": "^Questie-.*\\.zip$", "forever": true },
-      "ordner": ["Questie", "QuestieDB"],
+      "ordner": ["Questie", "QuestieDB", "QuestieTrace"],
       "maxMB": 110,
       "maxEntpacktMB": 300
     },

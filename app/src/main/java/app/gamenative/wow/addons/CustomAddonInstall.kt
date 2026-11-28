@@ -25,15 +25,23 @@ object CustomAddonInstall {
     fun protectedFolders(catalog: AddonCatalog?): Set<String> =
         catalog?.entries?.flatMap { e -> e.folders.map { it.lowercase() } }?.toSet().orEmpty()
 
+    /**
+     * Geschützt sind die Katalogordner ([protectedFolders]) und die Ordner installierter Katalog-Addons aus dem Verzeichnis
+     * (Familienordner wie `QuestieTrace`), Kleinbuchstaben.
+     */
+    private fun guarded(addonsDir: File, protectedFolders: Set<String>): Set<String> =
+        protectedFolders + AddonManifest.read(addonsDir).values.flatMap { r -> r.folders.map { it.lowercase() } }
+
     /** Bewertet jedes gefundene Addon gegen den Inhalt von [addonsDir]. */
     fun assess(addons: List<FoundAddon>, addonsDir: File, protectedFolders: Set<String>): List<Assessment> {
         val existing = addonsDir.listFiles().orEmpty().map { it.name }
+        val guard = guarded(addonsDir, protectedFolders)
         return addons.map { a ->
             val name = a.folder
             val similar = existing.firstOrNull { it.equals(name, ignoreCase = true) }
             when {
                 !CustomAddonScan.FOLDER_NAME.matches(name) -> Assessment(a, Verdict.BLOCKED, UiText.res(R.string.launcher_addon_assess_bad_name, name))
-                AddonReserved.isReserved(name) || name.lowercase() in protectedFolders ->
+                AddonReserved.isReserved(name) || name.lowercase() in guard ->
                     Assessment(a, Verdict.BLOCKED, UiText.res(R.string.launcher_addon_assess_protected, name))
                 name.endsWith(BACKUP_SUFFIX, ignoreCase = true) ->
                     Assessment(a, Verdict.BLOCKED, UiText.res(R.string.launcher_addon_assess_bak_reserved, BACKUP_SUFFIX))
@@ -176,8 +184,9 @@ object CustomAddonInstall {
 
     /** Entfernt [folders] samt `_bak`-Sicherung. Geschützte Ordner und Katalogordner werden nie angefasst. */
     fun remove(addonsDir: File, folders: List<String>, protectedFolders: Set<String>) {
+        val guard = guarded(addonsDir, protectedFolders)
         for (name in folders) {
-            if (AddonReserved.isReserved(name) || name.lowercase() in protectedFolders) throw AddonInstallException(UiText.res(R.string.launcher_addon_folder_protected))
+            if (AddonReserved.isReserved(name) || name.lowercase() in guard) throw AddonInstallException(UiText.res(R.string.launcher_addon_folder_protected))
         }
         for (name in folders) {
             for (dir in listOf(File(addonsDir, name), File(addonsDir, name + BACKUP_SUFFIX))) {

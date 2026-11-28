@@ -39,7 +39,7 @@
     <string name="launcher_addon_assess_bad_name">Ungültiger Ordnername %1$s</string>
     <string name="launcher_addon_assess_bak_reserved">Ordnernamen mit %1$s sind für Sicherungen reserviert</string>
     <string name="launcher_addon_assess_not_folder">%1$s ist kein Ordner</string>
-    <string name="launcher_addon_assess_protected">%1$s gehört zu den mitgelieferten oder geprüften Addons und wird nicht überschrieben</string>
+    <string name="launcher_addon_assess_protected">%1$s gehört zu einem mitgelieferten Addon oder zu einem Addon aus der Addon-Liste und wird nicht überschrieben. Addons aus der Liste dort installieren.</string>
     <string name="launcher_addon_assess_similar">Es gibt schon einen Ordner %1$s, der nur anders geschrieben ist</string>
     <string name="launcher_addon_busy_hint">Addons lassen sich nur ändern, wenn das Spiel nicht läuft. Bitte nach dem Spielende wiederkommen.</string>
     <string name="launcher_addon_cancelled">Abgebrochen</string>

@@ -16,6 +16,7 @@ class AddonInstallException(val text: UiText) : IOException(text.toString())
  *  - Einträge mit absolutem Pfad, Laufwerksbuchstaben, `..`, NUL oder `:` brechen alles ab.
  *  - Nur Ordner aus dem Katalog ([allowedFolders]) dürfen entstehen; jeder andere oberste Ordner bricht ab, Dateien auf
  *    oberster Ebene (README, LICENSE) werden übergangen. Ein einzelner Hüllordner um die erlaubten Ordner wird entfernt.
+ *    Ausnahme: Familienordner des Hauptordners (z. B. `QuestieTrace` zu `Questie`), siehe [isFamilyFolder].
  *  - Obergrenzen: Anzahl Einträge, entpackte Gesamtgröße (gezählt beim Schreiben, nicht nach den Angaben im Archiv).
  *  - Der Hauptordner (erster Eintrag der Liste) muss eine `.toc` enthalten.
  *  - Ein defektes Archiv lässt vorhandene Ordner unberührt; scheitert der Tausch, kommen alle Ordner zurück.
@@ -28,15 +29,26 @@ object AddonZip {
 
     private val DRIVE = Regex("^[A-Za-z]:")
 
-    /** Installiert [zip] und liefert die angelegten Ordner (Schreibweise wie im Katalog), sortiert. */
-    fun install(zip: File, addonsDir: File, allowedFolders: List<String>, maxUnpackedBytes: Long): List<String> {
+    private val FAMILY_NAME = Regex("^[A-Za-z0-9_-]+$")
+
+    /**
+     * Installiert [zip] und liefert die angelegten Ordner (Schreibweise wie im Katalog), sortiert.
+     * [foreignFolders] (Kleinbuchstaben) sind Ordner anderer Katalogeinträge; sie dürfen nie als Familienordner entstehen.
+     */
+    fun install(
+        zip: File,
+        addonsDir: File,
+        allowedFolders: List<String>,
+        maxUnpackedBytes: Long,
+        foreignFolders: Set<String> = emptySet(),
+    ): List<String> {
         require(allowedFolders.isNotEmpty()) { "no allowed folders" }
         if (allowedFolders.any { AddonReserved.isReserved(it) }) throw AddonInstallException(UiText.res(R.string.launcher_addon_zip_catalog_protected))
         addonsDir.mkdirs()
         recoverLeftovers(addonsDir)
 
         val canonical = allowedFolders.associateBy { it.lowercase() }
-        val plan = plan(zip, canonical)
+        val plan = plan(zip, canonical, allowedFolders.first(), foreignFolders)
 
         val staging = File(addonsDir, "$STAGING_PREFIX${System.nanoTime()}")
         if (!staging.mkdirs()) throw AddonInstallException(UiText.res(R.string.launcher_addon_staging_failed))
@@ -58,7 +70,7 @@ object AddonZip {
 
     private class PlanEntry(val raw: String, val segments: List<String>, val isDirectory: Boolean)
 
-    private fun plan(zip: File, canonical: Map<String, String>): Plan {
+    private fun plan(zip: File, canonical: Map<String, String>, main: String, foreignFolders: Set<String>): Plan {
         val all = ArrayList<PlanEntry>()
         try {
             ZipFile(zip).use { z ->
@@ -84,17 +96,39 @@ object AddonZip {
         val wrapper = if (tops.none { it.lowercase() in canonical } && tops.size == 1) tops.single() else null
         val effective = all.map { if (wrapper != null && it.segments.firstOrNull() == wrapper) PlanEntry(it.raw, it.segments.drop(1), it.isDirectory) else it }
 
+        // Familienordner (z. B. "QuestieTrace" neben "Questie"): nur mit .toc direkt darin, siehe [isFamilyFolder].
+        val tocTops = effective
+            .filter { !it.isDirectory && it.segments.size == 2 && it.segments[1].endsWith(".toc", ignoreCase = true) }
+            .map { it.segments[0].lowercase() }
+            .toSet()
+
         val kept = ArrayList<PlanEntry>()
         for (entry in effective) {
             if (entry.segments.isEmpty()) continue
             val top = entry.segments[0]
             if (entry.segments.size == 1 && !entry.isDirectory) continue // Datei auf oberster Ebene: übergehen
             val name = canonical[top.lowercase()]
-                ?: throw AddonInstallException(UiText.res(R.string.launcher_addon_zip_unexpected_folder, top))
+                ?: if (isFamilyFolder(top, main, foreignFolders, tocTops)) top
+                else throw AddonInstallException(UiText.res(R.string.launcher_addon_zip_unexpected_folder, top))
             kept += PlanEntry(entry.raw, listOf(name) + entry.segments.drop(1), entry.isDirectory)
         }
         if (kept.isEmpty()) throw AddonInstallException(UiText.res(R.string.launcher_addon_zip_no_addon_folder))
         return Plan(kept)
+    }
+
+    /**
+     * Familienregel: ein weiterer oberster Ordner ist erlaubt, wenn er (a) mit dem Hauptordner beginnt und länger ist,
+     * (b) nur A–Z a–z 0–9 _ - enthält, (c) nicht reserviert ist, (d) nicht zu einem anderen Katalogeintrag gehört
+     * und (e) direkt eine .toc-Datei enthält.
+     */
+    private fun isFamilyFolder(top: String, main: String, foreignFolders: Set<String>, tocTops: Set<String>): Boolean {
+        val lower = top.lowercase()
+        val mainLower = main.lowercase()
+        return lower.startsWith(mainLower) && top.length > main.length &&
+            FAMILY_NAME.matches(top) &&
+            !AddonReserved.isReserved(top) &&
+            lower !in foreignFolders &&
+            lower in tocTops
     }
 
     /** Zerlegt einen Eintragsnamen in saubere Teile oder wirft bei unsicheren Namen. */

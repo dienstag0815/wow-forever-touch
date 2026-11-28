@@ -714,6 +714,12 @@ fun BnetLabPage(onBack: () -> Unit, onLaunch: (String) -> Unit, startNote: Strin
                 CardText(stringResource(stabilityDescRes(next.stability)), 3, LauncherColors.Body)
                 if (!fexUsable) CardText(stringResource(R.string.lab_stab_fex_unavailable), 2, LauncherColors.ErrText)
                 CardText(stringResource(R.string.lab_stab_lines_user), 2)
+                // Battle.net nach dem Spielstart beenden (Vorgabe aus); wirkt nur im Labor-Lauf.
+                CardSwitchRow(stringResource(R.string.lab_close_bnet), settings.closeBattleNet) { update(settings.copy(closeBattleNet = it)) }
+                CardText(stringResource(R.string.lab_close_bnet_desc), 4)
+                // Battle.net-Einstellungen anpassen (Vorgabe an): zwei Einträge in der vorhandenen Battle.net.config des Labor-Prefix, vor jedem Start.
+                CardSwitchRow(stringResource(R.string.lab_bnet_config), settings.adjustBnetConfig) { update(settings.copy(adjustBnetConfig = it)) }
+                CardText(stringResource(R.string.lab_bnet_config_desc), 4)
                 // Schnellwahl: eine Zeile statt drei Knöpfen.
                 GroupHeading(stringResource(R.string.lab_quick_title))
                 CardChoiceRow<LabQuickPick?>(

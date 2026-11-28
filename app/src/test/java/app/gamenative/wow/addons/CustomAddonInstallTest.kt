@@ -133,6 +133,16 @@ class CustomAddonInstallTest {
     // ---- Schutz ------------------------------------------------------------------------------------------------------
 
     @Test
+    fun familyFolderOfAnInstalledCatalogAddonIsBlocked() {
+        val dir = addons()
+        val record = InstalledRecord("questie", "2.3.3", "sha", 1L, 1L, listOf("Questie", "QuestieDB", "QuestieTrace"), "Questie.zip")
+        AddonManifest.put(dir, record)
+        val zip = zipOf("QuestieTrace/QuestieTrace.toc" to toc())
+        assertEquals(UiText.res(R.string.launcher_addon_assess_protected, "QuestieTrace"), failure(zip, dir, protectedFolders = none))
+        noLeftovers(dir)
+    }
+
+    @Test
     fun curatedFoldersAreNeverOverwritten() {
         val dir = addons()
         File(dir, "Questie").mkdirs()

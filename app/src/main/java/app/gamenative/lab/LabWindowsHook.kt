@@ -58,6 +58,16 @@ object LabWindows {
         }
     }
 
+    /**
+     * Ob die Fensterliste jetzt das Spielfenster ([LabGameControlsLogic.GAME_CLASS]) enthält (für „Battle.net nach dem Spielstart beenden“). Fehlt
+     * der X-Server oder gelingt der Schnappschuss nicht, gilt der letzte bekannte; ohne beides false.
+     */
+    fun gameWindowPresent(): Boolean {
+        val server = attached?.first
+        val shot = server?.let { runCatching { snapshot(it) }.getOrNull() } ?: last?.second ?: return false
+        return LabGameControlsLogic.gameWindow(shot) != null
+    }
+
     /** Ende des Versuchs (aus `LabRun`, nachdem [lines] geschrieben wurde). */
     fun end() {
         detach()

@@ -170,7 +170,7 @@ internal fun AddonsPage(addonsDir: File, gameBusy: Boolean, onBack: () -> Unit) 
     }
 
     fun install(entry: CatalogEntry) = runTask(entry) {
-        when (val o = service.install(entry, addonsDir) { done, total -> progress = AddonText.progress(done, total) }) {
+        when (val o = service.install(entry, addonsDir, others = catalog?.entries.orEmpty()) { done, total -> progress = AddonText.progress(done, total) }) {
             is InstallOutcome.Installed ->
                 AddonMessage(UiText.res(R.string.launcher_addons_installed, entry.name, AddonVersion.display(o.record.tag)), error = false)
             is InstallOutcome.Failed -> AddonMessage(UiText.res(R.string.launcher_addons_name_colon, entry.name, o.reason), error = true)

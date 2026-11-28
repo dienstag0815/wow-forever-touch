@@ -4,6 +4,23 @@ Pro Version ein Abschnitt, neueste oben. Format: `## <Version> – <Datum>`, dar
 Aufzählungspunkten in Alltagssprache. Der Launcher liest diese Datei (Kopie in `app/src/main/assets/CHANGELOG.de.md`) und zeigt sie als
 Änderungsliste; bei einem angebotenen Update kommt der Text der neuen Versionen aus dem Update-Feed.
 
+## 2.3.3-touch9.42 – 28.11.2026
+
+### Behoben
+- Questie lässt sich wieder aus der Addon-Liste installieren. Die Liste meldete „Das Archiv enthält den unerwarteten Ordner 'QuestieTrace'“ und lehnte es ab
+- Addons dürfen eigene Zusatzordner mitbringen, zum Beispiel einen zweiten Ordner neben dem Hauptordner mit eigener .toc-Datei. Solche Ordner gehören zu diesem Addon und werden mit ihm entfernt; ein Ordner, der zu einem anderen Addon der Liste gehört, wird weiter abgelehnt
+- Eigene .zip-Dateien werden abgelehnt, wenn sie einen Ordner eines Addons aus der Liste enthalten; die Meldung sagt dann, dass dieses Addon in der Liste steht und dort installiert wird
+
+## 2.3.3-touch9.41 – 17.11.2026
+
+### Neu
+- Battle.net-Seite (Erweitert, Technik): neuer Schalter „Battle.net nach dem Spielstart beenden“, standardmäßig aus. Eingeschaltet wird Battle.net 60 Sekunden nach dem Erscheinen des Spielfensters einmal beendet; der Update-Agent und das Spiel bleiben. Bricht die Verbindung danach ab, schalte ihn aus
+- Battle.net-Seite: Jeder Testlauf misst jetzt alle 5 Sekunden, wie viel Rechenzeit und Speicher Battle.net, der Update-Agent und das Spiel brauchen, vor dem Spielfenster, bei offenem Spielfenster und nachdem Battle.net beendet wurde; die Zahlen stehen im Testbericht
+
+### Verbessert
+- Battle.net-Seite: neuer Schalter „Battle.net-Einstellungen anpassen“, standardmäßig an. Vor jedem Teststart werden zwei Einträge in der vorhandenen Einstellungsdatei von Battle.net im Testbereich gesetzt (Hardwarebeschleunigung aus, Launcher bleibt beim Spielstart offen); sonst wird nichts geändert und nichts angelegt, und einmalig entsteht eine Sicherungskopie
+- Battle.net-Seite: Der Schritt „Spielen“ nennt jetzt, dass der Start über Battle.net auf dem Handy etwa 2 Minuten bis zum Spielfenster dauert (Erfahrungswert eines anderen Nutzers)
+
 ## 2.3.3-touch9.40 – 16.11.2026
 
 ### Verbessert

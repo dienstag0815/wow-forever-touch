@@ -103,8 +103,11 @@ object LabLauncher {
             // Abdruck des Kopie-Bereichs vor dem Start (liest nur), für den Abschnitt `== Game copy folder ==` am Ende.
             val copyBefore = LabCopyFolderCheck.snapshot(app)
             LabContainer.prepare(app, base, plan, mounted)
+            // Battle.net-Einstellungen (V3): nur im Labor-Prefix, nur zwei Einträge, nur in einer vorhandenen Datei; Inhalt kommt nie ins Protokoll.
+            val bnetConfigLines = listOf(LabBnetConfig.headerLine(settings.adjustBnetConfig)) +
+                (if (settings.adjustBnetConfig) LabBnetConfig.apply(LabDirs.driveC(app)) else emptyList())
             val problem = LabGameCopyJob.layoutProblem?.let { "the copy could not be moved into the folder ${LabIds.COPY_GAME_DIR} (${it.reason.name.lowercase()})" }
-            val log = LabRun.begin(app, settings, plan, LabCopyMount.protocolLine(mounted, LabGameCopyJob.info(app), problem), setup?.line(), startLines(app, target, origin))
+            val log = LabRun.begin(app, settings, plan, LabCopyMount.protocolLine(mounted, LabGameCopyJob.info(app), problem), setup?.line(), startLines(app, target, origin) + bnetConfigLines)
             LabOriginalCheck.remember(app, before, log)
             LabCopyFolderCheck.remember(copyBefore, mounted != null, log)
             LabStart.Ready(plan, log)

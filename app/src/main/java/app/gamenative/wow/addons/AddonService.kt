@@ -77,10 +77,14 @@ class AddonService(
         return LatestResult.Ok(PickedRelease(file.version, null, asset, file.md5))
     }
 
-    /** Installiert oder aktualisiert [entry] in [addonsDir]. Meldet den Fortschritt als (Bytes, Gesamt oder -1). */
+    /**
+     * Installiert oder aktualisiert [entry] in [addonsDir]. [others] sind die übrigen Katalogeinträge (ihre Ordner gelten als
+     * fremd); dazu zählen die Ordner anderer installierter Einträge aus dem Verzeichnis. Meldet den Fortschritt als (Bytes, Gesamt oder -1).
+     */
     fun install(
         entry: CatalogEntry,
         addonsDir: File,
+        others: Collection<CatalogEntry> = emptyList(),
         onProgress: (Long, Long) -> Unit = { _, _ -> },
     ): InstallOutcome {
         val flavorDir = addonsDir.parentFile?.parentFile
@@ -107,8 +111,12 @@ class AddonService(
             if (picked.md5 != null && !picked.md5.equals(digest(zip, "MD5"), ignoreCase = true)) {
                 return InstallOutcome.Failed(UiText.res(R.string.launcher_addon_checksum_mismatch))
             }
-            val wasDisabled = record != null && AddonToggle.state(addonsDir, entry.folders) == EnableState.DISABLED
-            val folders = AddonZip.install(zip, addonsDir, entry.folders, entry.maxUnpackedBytes)
+            val wasDisabled = record != null && AddonToggle.state(addonsDir, AddonFiles.ownFolders(entry, record)) == EnableState.DISABLED
+            val foreign = foreignFolders(entry, others, addonsDir)
+            val folders = AddonZip.install(zip, addonsDir, entry.folders, entry.maxUnpackedBytes, foreign)
+            // Familienordner aus dem alten Stand, die das neue Archiv nicht mehr enthält, werden entfernt.
+            val stale = record?.folders.orEmpty().filter { old -> folders.none { it.equals(old, ignoreCase = true) } }
+            AddonFiles.remove(addonsDir, stale)
             if (wasDisabled) AddonToggle.setEnabled(addonsDir, folders, false)
             val installed = InstalledRecord(entry.id, picked.tag, download.sha256, download.bytes, clock(), folders, picked.asset.name)
             AddonManifest.put(addonsDir, installed)
@@ -129,7 +137,7 @@ class AddonService(
         val record = AddonManifest.read(addonsDir)[entry.id]
             ?: return UiText.res(R.string.launcher_addon_remove_not_ours, entry.name)
         return try {
-            AddonFiles.remove(addonsDir, entry.folders)
+            AddonFiles.remove(addonsDir, AddonFiles.ownFolders(entry, record))
             AddonManifest.remove(addonsDir, record.id)
             null
         } catch (e: IOException) {
@@ -139,9 +147,9 @@ class AddonService(
 
     /** Schaltet [entry] aktiv/aus (nur wenn es von hier installiert wurde). Null = geklappt, sonst der Grund. */
     fun setEnabled(entry: CatalogEntry, addonsDir: File, enabled: Boolean): UiText? {
-        if (AddonManifest.read(addonsDir)[entry.id] == null) return UiText.res(R.string.launcher_addon_toggle_not_ours, entry.name)
+        val record = AddonManifest.read(addonsDir)[entry.id] ?: return UiText.res(R.string.launcher_addon_toggle_not_ours, entry.name)
         return try {
-            AddonToggle.setEnabled(addonsDir, entry.folders, enabled)
+            AddonToggle.setEnabled(addonsDir, AddonFiles.ownFolders(entry, record), enabled)
             null
         } catch (e: IOException) {
             e.addonText(UiText.res(R.string.launcher_addon_toggle_failed))
@@ -152,6 +160,14 @@ class AddonService(
     fun statuses(catalog: AddonCatalog, addonsDir: File, latest: Map<String, String>): List<AddonStatus> {
         val records = AddonManifest.read(addonsDir)
         return catalog.entries.map { AddonStatusLogic.compute(it, records[it.id], addonsDir, latest[it.id]) }
+    }
+
+    /** Ordner (Kleinbuchstaben) anderer Katalogeinträge, die [entry] nie als Familienordner belegen darf. */
+    private fun foreignFolders(entry: CatalogEntry, others: Collection<CatalogEntry>, addonsDir: File): Set<String> {
+        val own = AddonFiles.ownFolders(entry, AddonManifest.read(addonsDir)[entry.id]).map { it.lowercase() }.toSet()
+        val fromCatalog = others.filter { it.id != entry.id }.flatMap { it.folders }
+        val fromRecords = AddonManifest.read(addonsDir).values.filter { it.id != entry.id }.flatMap { it.folders }
+        return (fromCatalog + fromRecords).map { it.lowercase() }.toSet() - own
     }
 
     private fun freeBytes(dir: File): Long =

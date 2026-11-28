@@ -211,6 +211,49 @@ class AddonServiceTest {
         assertTouchForeverUntouched()
     }
 
+    private val familyZip = "Demo_X/Demo_X.toc" to "## Interface: 16001"
+
+    @Test
+    fun familyFolderIsInstalledToggledAndRemoved() {
+        publish("v1.0", zipBytes("v1.0", familyZip))
+        installed(service.install(entry, addons))
+        assertTrue(File(addons, "Demo_X/Demo_X.toc").isFile)
+        assertNull(service.setEnabled(entry, addons, false))
+        assertTrue(File(addons, "Demo_X/Demo_X.toc.aus").isFile)
+        assertFalse(File(addons, "Demo_X/Demo_X.toc").exists())
+        assertNull(service.setEnabled(entry, addons, true))
+        assertTrue(File(addons, "Demo_X/Demo_X.toc").isFile)
+        assertNull(service.remove(entry, addons))
+        assertFalse(File(addons, "Demo_X").exists())
+        assertFalse(File(addons, "Demo").exists())
+        assertTouchForeverUntouched()
+    }
+
+    @Test
+    fun updateRemovesAFamilyFolderThatIsGone() {
+        publish("v1.0", zipBytes("v1.0", familyZip))
+        installed(service.install(entry, addons))
+        publish("v1.1")
+        File(tmp.root, "cache").listFiles()!!.forEach { it.setLastModified(clock - AddonCache.TTL_MS - 1) }
+        installed(service.install(entry, addons))
+        assertFalse(File(addons, "Demo_X").exists())
+        assertTrue(File(addons, "Demo/Demo.toc").isFile)
+    }
+
+    @Test
+    fun familyFolderOfAnotherEntryIsRefused() {
+        val other = CatalogEntry(
+            "other", "Other", "k", "w", "l",
+            AddonSource.GitHub("o", "other", "^Other-.*\\.zip$"), listOf("Demo_X"), 30 * mb, 100 * mb,
+        )
+        publish("v1.0", zipBytes("v1.0", familyZip))
+        assertEquals(
+            UiText.res(R.string.launcher_addon_zip_unexpected_folder, "Demo_X"),
+            failed(service.install(entry, addons, listOf(other))),
+        )
+        assertFalse(File(addons, "Demo").exists())
+    }
+
     @Test
     fun oversizeArchiveFailsBeforeDownload() {
         publish("v1.0")

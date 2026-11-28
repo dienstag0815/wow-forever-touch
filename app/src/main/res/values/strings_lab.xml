@@ -372,6 +372,7 @@
     <string name="lab_guide_why_6">In Battle.net choose Install and pick the copy of the game (drive K:) as the location.</string>
     <string name="lab_guide_why_7">Start Battle.net and press Play there. The game controls switch on by themselves as soon as the game window is active.</string>
     <string name="lab_guide_step6_hint">Experience from one device (may change with updates): choose Install, location K:. Battle.net appends the folder World of Warcraft by itself and then downloads about 1 GB; that took about 8 minutes without anything changing in its windows.</string>
+    <string name="lab_guide_step7_hint">Experience of another user (not measured by us): starting through Battle.net takes about 2 minutes on a phone until the game window appears.</string>
     <string name="lab_guide_state_done">Done</string>
     <string name="lab_guide_state_open">Open</string>
     <string name="lab_guide_state_running">Running</string>
@@ -505,6 +506,10 @@
     <string name="lab_bar_signin_desc_none">Not available: no sign-in saved in the game area</string>
     <string name="lab_signin_keys">Sign-in buttons</string>
     <string name="lab_signin_keys_desc">Adds the buttons E-mail and Password to the key bar for the Battle.net start. A tap types the login saved in the game area settings into the field you tapped before. Off by default.</string>
+    <string name="lab_close_bnet">Close Battle.net after the game has started</string>
+    <string name="lab_close_bnet_desc">Saves performance: 60 seconds after the game window appears, only Battle.net is closed once (the update agent and the game stay). If the connection drops afterwards, turn this off. Off by default.</string>
+    <string name="lab_bnet_config">Adjust Battle.net settings</string>
+    <string name="lab_bnet_config_desc">Before every lab start, two entries in the existing Battle.net settings file of the lab are set: hardware acceleration off, and the launcher stays open when the game starts. Nothing else in the file is touched, nothing is created, and a backup copy is made once. On by default.</string>
     <string name="lab_signin_keys_ask_title">Turn on sign-in buttons?</string>
     <string name="lab_signin_keys_ask">On your tap, the app types exactly one saved value into the field you tapped before. It does not check which field that is. Do not try to sign in again and again: after a rejection, wait.</string>
     <string name="lab_signin_keys_none">No sign-in saved. Save it in the settings of the game area first.</string>
